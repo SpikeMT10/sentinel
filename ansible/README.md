@@ -66,6 +66,10 @@ ansible-playbook -i <inventář> playbooks/sentinel-account.yml          # prvn�
 ansible-playbook -i <inventář> playbooks/sentinel-account.yml          # druhý běh: changed=0
 ```
 
+Omezení:
+- Check mód (`--check`) u nového účtu nezobrazí přidělení subuid/subgid. Rozsah přidělí `useradd` podle `/etc/login.defs`; role ho předem spočítá a ověří, že nezasahuje do existujících uid/gid.
+- Integrační test běží v kontejneru bez `sudo`, takže cestu `become` a kontrolu `sudo -l` ověřuje až běh na testovacím hostu (K3).
+
 Rollback (jen pokud účet vytvořila tato role a nic dalšího ho nepoužívá): `userdel -r sentinel`, případně ruční odstranění řádku `sentinel:` z `/etc/subuid` a `/etc/subgid`. Na testovacím hostu je alternativou reinstalace (K7).
 
 ## Lint (D8)
