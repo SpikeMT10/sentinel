@@ -56,9 +56,12 @@ jobs:
           done
       - name: Unit testy
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests/unit -t . -v'
-      - name: Ansible syntax-check preflightu (DEV-010)
+      - name: Ansible syntax-check playbooků (DEV-010, DEV-012)
         working-directory: ansible
-        run: '"$RUNNER_TEMP/venv/bin/ansible-playbook" -i inventories/example-preflight.yml --syntax-check playbooks/preflight.yml'
+        run: |
+          for pb in playbooks/preflight.yml playbooks/sentinel-account.yml; do
+            "$RUNNER_TEMP/venv/bin/ansible-playbook" -i inventories/example-preflight.yml --syntax-check "$pb"
+          done
       - name: Integrační test preflightu v kontejneru Debian 13 bez sítě (DEV-010)
         run: |
           mkdir -p "$RUNNER_TEMP/wheels"
@@ -66,4 +69,8 @@ jobs:
             --python-version 3.13 --platform manylinux_2_17_x86_64 --platform manylinux_2_28_x86_64 --implementation cp \
             -d "$RUNNER_TEMP/wheels" -r requirements-ansible.txt -r requirements-ci.txt
           tests/integration/preflight_container.sh "$RUNNER_TEMP/wheels" \
+            python:3.13-trixie@sha256:80f8a540be36b8fb1251fea043e42ce01539c45232e5d7b032d79f9b0dcb3efc
+      - name: Integrační test role sentinel_account v kontejneru Debian 13 bez sítě (DEV-012)
+        run: |
+          tests/integration/account_container.sh "$RUNNER_TEMP/wheels" \
             python:3.13-trixie@sha256:80f8a540be36b8fb1251fea043e42ce01539c45232e5d7b032d79f9b0dcb3efc

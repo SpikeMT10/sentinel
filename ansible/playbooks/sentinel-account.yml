@@ -1,0 +1,13 @@
+---
+# DEV-012 [citlivé] – služební účet sentinel na testovacím hostu.
+# Před spuštěním (ADR-0004 K3):
+#   python3 tools/config/validate_config.py <inventář mimo Git>
+#   ansible-playbook -i <inventář> playbooks/sentinel-account.yml --check --diff
+# Skupina sentinel_hosts vyžaduje become (root); preflight ve skupině sentinel_preflight zůstává bez become.
+- name: Sentinel – služební účet
+  hosts: sentinel_hosts
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  roles:
+    - sentinel_account

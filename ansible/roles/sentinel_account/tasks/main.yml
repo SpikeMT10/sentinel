@@ -1,0 +1,87 @@
+---
+# DEV-012 [citlivé] – služební účet sentinel (MASTER M-02, AT-02).
+# Mění jen: skupinu a účet sentinel, jeho domovský adresář a případně jeho rozsah subuid/subgid.
+# Nikdy nemění administrátorský účet, root, SSH, sudoers, firewall ani služby.
+# Existující nevyhovující účet nebo překryv rozsahů = chyba, ne přepsání.
+
+- name: Ověřit vstupy a rozsah nasazení
+  ansible.builtin.assert:
+    that:
+      - sentinel_account_name is match('^[a-z_][a-z0-9_-]{0,31}$')
+      - sentinel_account_name not in sentinel_account_protected
+      - sentinel_account_home is match('^/home/[a-z_][a-z0-9_-]{0,31}$')
+      - sentinel_account_shell in ['/usr/sbin/nologin', '/sbin/nologin', '/bin/false', '/usr/bin/false']
+      - ((sentinel_profile | default({})).environment | default('lab')) == 'lab'
+    fail_msg: >-
+      Neplatné nastavení účtu, chráněné jméno účtu nebo host mimo prostředí lab
+      (ADR-0004 K5 – v E1–E3 jen testovací hosty).
+    quiet: true
+
+- name: Posoudit současný stav účtu (pouze čtení; konflikt = konec)
+  sentinel_account_check:
+    name: "{{ sentinel_account_name }}"
+    home: "{{ sentinel_account_home }}"
+    phase: pre
+    subid_count: "{{ sentinel_account_subid_count }}"
+  register: sentinel_account_pre
+  check_mode: false
+  changed_when: false
+
+- name: Vytvořit primární skupinu účtu
+  ansible.builtin.group:
+    name: "{{ sentinel_account_name }}"
+    system: false
+    state: present
+
+- name: Vytvořit účet bez doplňkových skupin, bez přihlášení a s uzamčeným heslem
+  ansible.builtin.user:
+    name: "{{ sentinel_account_name }}"
+    group: "{{ sentinel_account_name }}"
+    comment: Sentinel – služební účet bez sudo (DEV-012)
+    home: "{{ sentinel_account_home }}"
+    shell: "{{ sentinel_account_shell }}"
+    create_home: true
+    system: false
+    password: "!"
+    update_password: on_create
+    state: present
+
+- name: Omezit práva domovského adresáře
+  ansible.builtin.file:
+    path: "{{ sentinel_account_home }}"
+    state: directory
+    owner: "{{ sentinel_account_name }}"
+    group: "{{ sentinel_account_name }}"
+    mode: "0700"
+
+- name: Zjistit, zda useradd přidělil subuid/subgid (pouze čtení)
+  sentinel_account_check:
+    name: "{{ sentinel_account_name }}"
+    home: "{{ sentinel_account_home }}"
+    phase: pre
+    subid_count: "{{ sentinel_account_subid_count }}"
+  register: sentinel_account_mid
+  check_mode: false
+  changed_when: false
+
+- name: Přidělit unikátní rozsah subuid/subgid, pokud ho useradd nevytvořil
+  ansible.builtin.command:
+    argv: >-
+      {{ ['usermod']
+         + (['--add-subuids', (p.subuid | string) ~ '-' ~ ((p.subuid + sentinel_account_subid_count - 1) | string)] if 'subuid' in p else [])
+         + (['--add-subgids', (p.subgid | string) ~ '-' ~ ((p.subgid + sentinel_account_subid_count - 1) | string)] if 'subgid' in p else [])
+         + [sentinel_account_name] }}
+  vars:
+    p: "{{ sentinel_account_mid.account.plan }}"
+  when: p | length > 0
+  changed_when: true
+
+- name: Ověřit výsledný účet (pouze čtení)
+  sentinel_account_check:
+    name: "{{ sentinel_account_name }}"
+    home: "{{ sentinel_account_home }}"
+    phase: post
+    subid_count: "{{ sentinel_account_subid_count }}"
+  register: sentinel_account_post
+  changed_when: false
+  when: not ansible_check_mode
