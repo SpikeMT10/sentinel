@@ -61,8 +61,9 @@ jobs:
       - name: yamllint a ansible-lint (D8, DEV-012)
         run: |
           "$RUNNER_TEMP/venv/bin/yamllint" -s .
+          cd ansible
           "$RUNNER_TEMP/venv/bin/ansible-lint" --version
-          "$RUNNER_TEMP/venv/bin/ansible-lint" ansible/
+          "$RUNNER_TEMP/venv/bin/ansible-lint" --project-dir . -c .ansible-lint
       - name: Ansible syntax-check playbooků (DEV-010, DEV-012)
         working-directory: ansible
         run: |
