@@ -1,0 +1,141 @@
+{
+  "schema": "sentinel.host-inventory.v1",
+  "report_id": "6f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f",
+  "host_id": "lab-host-01",
+  "generated_at": "2026-12-13T10:00:00Z",
+  "collector": {
+    "name": "sentinel-preflight",
+    "version": "0.0.0-dev",
+    "mode": "read-only"
+  },
+  "facts": {
+    "os": {
+      "status": "known",
+      "value": {
+        "id": "debian",
+        "version_id": "13",
+        "arch": "amd64"
+      },
+      "source": "file",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "/etc/os-release"
+    },
+    "accounts": {
+      "status": "known",
+      "value": {
+        "uid0_accounts": [
+          "root"
+        ],
+        "sentinel_account_present": false
+      },
+      "source": "file",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "/etc/passwd"
+    },
+    "ssh": {
+      "status": "unknown",
+      "value": null,
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "sshd -T",
+      "reason": "Neprivilegovaný běh nemůže číst efektivní konfiguraci sshd."
+    },
+    "cgroups": {
+      "status": "known",
+      "value": {
+        "version": 2,
+        "controllers": [
+          "cpu",
+          "memory",
+          "pids"
+        ]
+      },
+      "source": "file",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "/sys/fs/cgroup/cgroup.controllers"
+    },
+    "firewall": {
+      "status": "unknown",
+      "value": null,
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "ufw status",
+      "reason": "Stav firewallu vyžaduje oprávnění root; nezjišťováno."
+    },
+    "network_ipv4": {
+      "status": "known",
+      "value": {
+        "addresses": [
+          "192.0.2.10/24"
+        ],
+        "default_route": true
+      },
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "ip -4 addr"
+    },
+    "network_ipv6": {
+      "status": "known",
+      "value": {
+        "addresses": [
+          "2001:db8::10/64"
+        ],
+        "default_route": false
+      },
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "ip -6 addr"
+    },
+    "listening_ports": {
+      "status": "known",
+      "value": [
+        {
+          "proto": "tcp",
+          "port": 22
+        }
+      ],
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "ss -ltnH"
+    },
+    "docker": {
+      "status": "not_applicable",
+      "value": null,
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "docker version",
+      "reason": "Docker není nainstalován."
+    },
+    "disks": {
+      "status": "known",
+      "value": [
+        {
+          "mount": "/",
+          "size_gib": 20,
+          "used_percent": 17
+        }
+      ],
+      "source": "command",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "df -P"
+    },
+    "console": {
+      "status": "known",
+      "value": {
+        "provider_console": true
+      },
+      "source": "command",
+      "observed_at": "2026-12-01T12:00:00Z",
+      "ref": "DEV-006"
+    },
+    "memory": {
+      "status": "known",
+      "value": {
+        "total_mib": 967
+      },
+      "source": "file",
+      "observed_at": "2026-12-13T09:59:50Z",
+      "ref": "/proc/meminfo"
+    }
+  }
+}

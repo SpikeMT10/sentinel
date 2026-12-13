@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools" / "schema"))
 
 import validate_report as vr  # noqa: E402
 
-FIX = ROOT / "tests" / "fixtures" / "reports"
+FIX = ROOT / "tests" / "fixtures" / "report-contract"
 
 # Očekávaný důvod odmítnutí každé nevalidní fixture: test tak neprojde,
 # kdyby fixture selhala z jiného důvodu, než pro který byla vytvořena.

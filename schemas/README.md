@@ -19,4 +19,4 @@ Pravidla kontraktu:
 - **Host ID:** stabilní identifikátor od vlastníka (`lab-host-01`), nikoli IP adresa ani hostname poskytovatele.
 - **Sanitizace a limity:** žádná neznámá pole (`additionalProperties: false`), výňatek důkazu max. 1024 znaků, dokument max. 1 MiB, vnoření max. 16 úrovní. Chyby validace neopakují hodnoty z dokumentu. Hesla, klíče ani raw logy do reportu nepatří.
 
-Validace: `python3 tools/schema/validate_report.py SOUBOR.json ...` (vyžaduje `requirements-ci.txt`). Syntetické fixtures: `tests/fixtures/reports/{valid,invalid}/`. Úložiště, retence a transport reportů nejsou součástí v1 (DEV-015/016).
+Validace: `python3 tools/schema/validate_report.py SOUBOR.json ...` (vyžaduje `requirements-ci.txt`). Syntetické fixtures: `tests/fixtures/report-contract/{valid,invalid}/`. Úložiště, retence a transport reportů nejsou součástí v1 (DEV-015/016).

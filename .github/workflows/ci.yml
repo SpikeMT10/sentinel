@@ -37,8 +37,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" check
       - name: Validace schémat a fixtures reportů (DEV-009)
         run: |
-          "$RUNNER_TEMP/venv/bin/python" -I tools/schema/validate_report.py tests/fixtures/reports/valid/*.json
-          for f in tests/fixtures/reports/invalid/*.json; do
+          "$RUNNER_TEMP/venv/bin/python" -I tools/schema/validate_report.py tests/fixtures/report-contract/valid/*.json
+          for f in tests/fixtures/report-contract/invalid/*.json; do
             if "$RUNNER_TEMP/venv/bin/python" -I tools/schema/validate_report.py "$f" > /dev/null; then
               echo "Nevalidní fixture prošla: $f"; exit 1
             fi
