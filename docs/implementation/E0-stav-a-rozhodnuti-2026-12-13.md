@@ -115,3 +115,19 @@ Zjištění pro další etapy (nic se tímto PR nemění):
 Zbývá do uzavření DEV-006: nic technického nad rámec D6 (rozpočet potvrzen vlastníkem v D6).
 
 **Rozhodnutí vlastníka 13. 12. 2026:** DEV-006 přijat. Síťová izolace testovací VPS je přijata v současném stavu: veřejný host bez privátní sítě a VPN, bez tras do privátních rozsahů, jediná naslouchající služba TCP 22 za UFW (deny incoming) a Fail2ban, žádné produkční aplikace. Omezení přístupu k SSH řeší DEV-013. Pro DEV-006 tak platí: rozpočet (D6), podporovaná verze/architektura, konzole, obnova dat ověřena (úplná obnova hostu v AT-06/E2 dle D6), žádné produkční aplikace, izolace přijata vlastníkem. Issue #7 se uzavírá po sloučení tohoto záznamu. Zbývá do uzavření E0: revizor (D5, DEV-004), testy L2–L6, formální akceptace DEV-005 fází 2–3.
+
+## 8. Rozhodnutí D10 a stav bran E0 (13. 12. 2026)
+
+Vlastník nemá druhého člověka pro revizi (D5 nelze splnit). Vlastník schválil **D10 – [ADR-0004](../adr/0004-revize-bez-druheho-cloveka.md)**: v E1–E3 na testovacím hostu nahrazují nezávislou revizi kompenzační opatření K1–K7; nezávislá odborná lidská revize je povinná na bráně G1 (před E4, před produkčním hostem, před vydáním) a zpětně pokryje citlivý kód z E1–E3. Zamítnuto: druhý GitHub účet vlastníka jako „revizor“.
+
+| Brána / úkol | Stav | Důkaz |
+|---|---|---|
+| DEV-001 – vlastník, repo, tarif, přístupy, ochrana větve | splněno | ADR-0001 (D1), ruleset 29422890 aktivní, L2–L6 (PR #29) |
+| DEV-004 – Git workflow a revize | splněno ve znění ADR-0004 | ruleset A + povinná `sentinel-ci`; revize citlivých změn K1–K7; revizor a testy L1/L4 na bráně G1 |
+| DEV-005 – CI | uzavřeno (#6) | ADR-0003, PR #28 |
+| DEV-006 – testovací VPS | uzavřeno (#7) | §7, PR #27/#30 |
+| DEV-007 – testovací scénáře a fixtures | **otevřeno** | backlog E0; řešit souběžně s DEV-012/013 (scénáře pro čistý a použitý host) |
+| DEV-008 – release a konfigurační kontrakt | **otevřeno (P1)** | nutné před DEV-021 (první laboratorní tag) |
+
+Brány E0 z AGENTS.md (technicky vynucená ochrana `main`, CI, izolované testovací prostředí, pravidlo revize) jsou tímto doložené. Úkoly DEV-007 a DEV-008 zůstávají otevřené a neblokují start DEV-012; DEV-012 a DEV-013 jsou první **[citlivé]** změny a řídí se ADR-0004.
+
