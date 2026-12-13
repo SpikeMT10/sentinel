@@ -1,7 +1,7 @@
 # ADR-0002 – Ochrana `main`, PR workflow a nezávislá revize
 
 - Datum: 13. 12. 2026
-- Stav: **návrh – čeká na schválení vlastníkem**; aktivace rulesetu je změna ochrany repozitáře
+- Stav: **schváleno 13. 12. 2026 (D2, D3, D5)**; ruleset A aktivní od 13. 12. 2026 (ID 29422890), varianta B čeká na jmenování revizora
 - Dotčený modul SENT: SENT-008; MASTER 1.0 §10, M-10, M-11; R1 F12
 - Úkol DEV: DEV-004 (#5), DEV-001 (#2)
 - Odpovědný vlastník: SpikeMT10
@@ -72,5 +72,5 @@ Ruleset lze přepnout na `disabled` (Settings → Rules → Rulesets) nebo smaza
 
 ## Schválení a odkazy
 
-- Čeká na: D2 v [E0 rozhodovací dávce](../implementation/E0-stav-a-rozhodnuti-2026-12-13.md).
+- Schváleno: D2 v [E0 rozhodovací dávce](../implementation/E0-stav-a-rozhodnuti-2026-12-13.md).
 - [ADR-0001](0001-verejny-repozitar-github-free.md), [ADR-0003](0003-ci-e0.md), [GitHub Docs – Available rules for rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).

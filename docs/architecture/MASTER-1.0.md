@@ -4,6 +4,8 @@
 
 **MASTER 1.0 | 26. 11. 2026 | Schváleno vlastníkem | Závazná dokumentační baseline; nikoli produkční vydání.**
 
+> **Schválený doplněk 13. 12. 2026 ([ADR-0001](../adr/0001-verejny-repozitar-github-free.md), rozhodnutí D1):** požadavek „privátní repozitář“ v §10, §12 (E0) a §14 se nahrazuje textem z ADR-0001: repozitář je veřejný na GitHub Free s technicky vynucenou ochranou hlavní větve a s pravidly pro obsah veřejného repozitáře. Ostatní text snímku zůstává beze změny. Synchronizaci živé stránky MASTER provádí vlastník.
+
 Podklad: [Závěrečná architektonická revize R1](https://chatgpt.com/space/page_68d5eab9a4948191bf3a848bff4bb8bc) a 14 schválených modulů. Účel: jednotné implementační zadání pro první bezpečný Sentinel a následné etapy. Dřívější schválené koncepty zachovány. Vlastník dne 26. 11. 2026 schválil MASTER 1.0 RC1 i výsledky revize R1 (F01–F16). MASTER 1.0 je od tohoto rozhodnutí nadřazeným sjednocujícím dokumentem; podrobné moduly se řídí jeho normativními pravidly. Budoucí změny baseline pouze evidovanou revizí a schválením vlastníka. Schválení architektury není schválením jednotlivých systémových zásahů ani produkčního nasazení.
 
 ## 1. Vize a rozsah

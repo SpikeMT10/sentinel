@@ -1,7 +1,7 @@
 # ADR-0001 – Veřejný repozitář na GitHub Free (návrh změny MASTER 1.0)
 
 - Datum: 13. 12. 2026
-- Stav: **návrh – čeká na schválení vlastníkem** (mění normativní text MASTER 1.0)
+- Stav: **schváleno vlastníkem 13. 12. 2026 (D1)** – mění normativní text MASTER 1.0 (viz doplněk ve snímku MASTER)
 - Dotčený modul SENT: SENT-008 Vývoj a CI; MASTER 1.0 §10, §12 (E0), §14; R1 F12
 - Úkol DEV: DEV-001 (#2), DEV-004 (#5)
 - Odpovědný vlastník: SpikeMT10
@@ -51,6 +51,6 @@ Návrat: přepnutí na privátní repozitář je možné kdykoli (Settings → D
 
 ## Schválení a související odkazy
 
-- Čeká na: výslovné schválení vlastníka (rozhodnutí D1 v [E0 rozhodovací dávce](../implementation/E0-stav-a-rozhodnuti-2026-12-13.md)).
+- Schváleno vlastníkem 13. 12. 2026 (rozhodnutí D1 v [E0 rozhodovací dávce](../implementation/E0-stav-a-rozhodnuti-2026-12-13.md)).
 - [MASTER 1.0](../architecture/MASTER-1.0.md), [R1 F12](../architecture/review-R1.md), [ADR-0002](0002-ochrana-main-a-revize.md), [ADR-0003](0003-ci-e0.md).
 - [GitHub Docs – About rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) (dostupnost dle tarifu a viditelnosti).
