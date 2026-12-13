@@ -1,0 +1,7 @@
+---
+# D8 – ansible-lint pro role a playbooky Sentinel. Spouští se z adresáře ansible/ (kvůli ansible.cfg).
+# Offline: žádné stahování kolekcí z Galaxy.
+profile: production
+offline: true
+exclude_paths:
+  - inventories/

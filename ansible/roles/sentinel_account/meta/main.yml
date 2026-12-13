@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  role_name: sentinel_account
+  author: SpikeMT10
+  description: Služební účet sentinel bez sudo, docker a přihlášení, s unikátním subuid/subgid (DEV-012)
+  license: "Proprietary"
+  min_ansible_version: "2.21"
+  platforms:
+    - name: Debian
+      versions: [trixie]
+dependencies: []

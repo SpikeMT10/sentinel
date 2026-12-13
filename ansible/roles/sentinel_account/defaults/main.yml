@@ -1,0 +1,12 @@
+---
+# DEV-012 – služební účet Sentinel. Bezpečné výchozí hodnoty; přepisy jen v inventáři mimo Git.
+sentinel_account_name: sentinel
+sentinel_account_home: "/home/{{ sentinel_account_name }}"
+sentinel_account_shell: /usr/sbin/nologin
+sentinel_account_subid_count: 65536
+# Účty, které role nikdy nesmí použít ani změnit (administrátor, root).
+sentinel_account_protected:
+  - root
+  - "{{ ansible_user | default('root') }}"
+  - "{{ ansible_ssh_user | default('root') }}"
+  - "{{ sentinel_admin_user | default('root') }}"

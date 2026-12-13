@@ -45,3 +45,34 @@ Návrh postupu z Macu vlastníka (nic se nespouští automaticky):
 Návrat: není co vracet. Na hostu nevznikají trvalé soubory, dočasný `~/.ansible/tmp` lze případně smazat.
 
 Role pro změny hostu (DEV-012 a další) zde zatím nejsou.
+
+## DEV-012 [citlivé] – služební účet `sentinel`
+
+| Soubor | Účel |
+|---|---|
+| `playbooks/sentinel-account.yml` | Play pro skupinu `sentinel_hosts`, `become: true`, jen hosty s `environment: lab` (ADR-0004 K5) |
+| `roles/sentinel_account/` | Skupina a účet `sentinel`: uid ≥ 1000, žádné doplňkové skupiny (ani `sudo`, `docker`, `adm`), shell `/usr/sbin/nologin`, uzamčené heslo, home `0700`, právě jeden rozsah subuid/subgid (≥ 65536) bez překryvu |
+| `playbooks/library/sentinel_account_check.py` + `module_utils/sentinel_account_core.py` | Posouzení účtu pouze pro čtení před změnou (konflikt = chyba) a po ní (ověření) |
+
+Role **nemění** administrátorský účet, root, SSH, sudoers, firewall ani služby a **nepřepisuje** existující nevyhovující účet nebo rozsah subuid/subgid – skončí chybou „nic neměním“. Účty `root` a `ansible_user` jsou chráněné.
+
+Postup na testovacím hostu (ADR-0004 K3):
+
+```
+python3 tools/config/validate_config.py <inventář>
+cd ansible
+ansible-playbook -i <inventář> playbooks/sentinel-account.yml --check --diff
+ansible-playbook -i <inventář> playbooks/sentinel-account.yml          # první běh
+ansible-playbook -i <inventář> playbooks/sentinel-account.yml          # druhý běh: changed=0
+```
+
+Omezení:
+- **Podmínka S3 (revize K2):** účet se zatím může přihlásit SSH klíčem, pokud si ho do `~/.ssh` zapíše (shell `nologin` brání jen interaktivní relaci, ne tunelu `ssh -N`). Role proto odmítne home s `.ssh`, ale to platí jen v okamžiku běhu. **Pod účtem `sentinel` nesmí běžet žádná zátěž (agent, rootless Docker, DEV-014), dokud není sloučené DEV-013**, které SSH přihlášení účtu zakáže a na testovací VPS doloží, že `ssh -N sentinel@…` selže.
+- Check mód (`--check`) u nového účtu nezobrazí přidělení subuid/subgid. Rozsah přidělí `useradd` podle `/etc/login.defs`; role ho předem spočítá a ověří, že nezasahuje do existujících uid/gid.
+- Integrační test běží v kontejneru bez `sudo`, takže cestu `become` a kontrolu `sudo -l` ověřuje až běh na testovacím hostu (K3).
+
+Rollback (jen pokud účet vytvořila tato role a nic dalšího ho nepoužívá): `userdel -r sentinel`, případně ruční odstranění řádku `sentinel:` z `/etc/subuid` a `/etc/subgid`. Na testovacím hostu je alternativou reinstalace (K7).
+
+## Lint (D8)
+
+`ansible-lint` (profil `production`, offline) se spouští z tohoto adresáře: `ansible-lint --project-dir . -c .ansible-lint`. `yamllint -s .` z kořene repozitáře.
