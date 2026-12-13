@@ -112,4 +112,6 @@ Zjištění pro další etapy (nic se tímto PR nemění):
 - SSH přijímá přihlášení heslem (`publickey,password`) a je dostupné z libovolného zdroje. Přechod na výhradně klíčové přihlášení a případné omezení zdroje patří do DEV-013 (návrh změn, konflikty, rollback, ověřená konzole) – předpoklad pro autonomní běh bez interaktivního hesla.
 - Snapshot zůstává nedostupný (0 GiB v LVM); platí akceptace dle D6 a úplná obnova hostu v AT-06/E2 (O1).
 
-Zbývá do uzavření DEV-006: nic technického nad rámec D6 (rozpočet potvrzen vlastníkem v D6). Zbývá do uzavření E0: revizor (D5, DEV-004), testy L2–L6, formální akceptace DEV-005 fází 2–3.
+Zbývá do uzavření DEV-006: nic technického nad rámec D6 (rozpočet potvrzen vlastníkem v D6).
+
+**Rozhodnutí vlastníka 13. 12. 2026:** DEV-006 přijat. Síťová izolace testovací VPS je přijata v současném stavu: veřejný host bez privátní sítě a VPN, bez tras do privátních rozsahů, jediná naslouchající služba TCP 22 za UFW (deny incoming) a Fail2ban, žádné produkční aplikace. Omezení přístupu k SSH řeší DEV-013. Pro DEV-006 tak platí: rozpočet (D6), podporovaná verze/architektura, konzole, obnova dat ověřena (úplná obnova hostu v AT-06/E2 dle D6), žádné produkční aplikace, izolace přijata vlastníkem. Issue #7 se uzavírá po sloučení tohoto záznamu. Zbývá do uzavření E0: revizor (D5, DEV-004), testy L2–L6, formální akceptace DEV-005 fází 2–3.
