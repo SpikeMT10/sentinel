@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sentinel:schema:host-profile:v1",
+  "title": "Sentinel – konfigurační profil hostu v1 (DEV-011)",
+  "description": "Výsledný (sloučený) profil jednoho hostu: bezpečné výchozí hodnoty + schválené přepisy z inventáře. Neobsahuje tajemství. Delegované mutace (R2/R3) v1 nepovoluje.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "host_id", "profile_revision", "environment", "risk_policy", "access", "collector", "reports", "exceptions"],
+  "properties": {
+    "schema": {"const": "sentinel.host-profile.v1"},
+    "host_id": {"$ref": "urn:sentinel:schema:common:v1#/$defs/host_id"},
+    "profile_revision": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    "environment": {"enum": ["lab", "production"]},
+    "risk_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_autonomous_class", "delegated_mutations"],
+      "properties": {
+        "max_autonomous_class": {"enum": ["R0", "R1"], "description": "MVP: jen R0/R1. R2/R3 nelze v1 vůbec vyjádřit."},
+        "delegated_mutations": {"const": false}
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preflight_user", "ssh_port"],
+      "properties": {
+        "preflight_user": {"$ref": "#/$defs/unprivileged_user"},
+        "ssh_port": {"type": "integer", "minimum": 1, "maximum": 65535}
+      }
+    },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interval_seconds", "timeout_seconds", "max_age_seconds"],
+      "properties": {
+        "interval_seconds": {"type": "integer", "minimum": 60, "maximum": 86400},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 300},
+        "max_age_seconds": {"type": "integer", "minimum": 60, "maximum": 2678400}
+      }
+    },
+    "reports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retention_days", "max_report_bytes"],
+      "properties": {
+        "retention_days": {"type": "integer", "minimum": 1, "maximum": 400},
+        "max_report_bytes": {"type": "integer", "minimum": 1024, "maximum": 1048576}
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scope", "owner", "reason", "expires_at"],
+        "properties": {
+          "id": {"$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"},
+          "scope": {"$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"},
+          "owner": {"$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 512},
+          "expires_at": {"$ref": "urn:sentinel:schema:common:v1#/$defs/utc_timestamp"}
+        }
+      },
+      "description": "Výjimky z baseline (MASTER §4): rozsah, vlastník, důvod a expirace jsou povinné."
+    }
+  },
+  "$defs": {
+    "unprivileged_user": {
+      "type": "string",
+      "pattern": "^[a-z_][a-z0-9_-]{0,31}$",
+      "not": {"const": "root"}
+    }
+  }
+}

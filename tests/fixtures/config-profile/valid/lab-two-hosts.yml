@@ -1,0 +1,24 @@
+# Syntetická fixture DEV-011. Adresy z dokumentačních rozsahů RFC 5737, žádná tajemství.
+all:
+  children:
+    sentinel_preflight:
+      vars:
+        ansible_user: preflight
+      hosts:
+        lab-host-01:
+          ansible_host: 192.0.2.10
+          sentinel_host_id: lab-host-01
+        lab-host-02:
+          ansible_host: 192.0.2.11
+          ansible_ssh_private_key_file: ~/.ssh/sentinel-lab
+          sentinel_host_id: lab-host-02
+          sentinel_profile:
+            profile_revision: 3
+            risk_policy:
+              max_autonomous_class: R1
+            collector:
+              interval_seconds: 600
+              timeout_seconds: 120
+              max_age_seconds: 1800
+            reports:
+              retention_days: 90

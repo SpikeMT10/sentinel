@@ -171,7 +171,7 @@ class SchemaFilesTest(unittest.TestCase):
             vr.Draft202012Validator.check_schema(doc)
             ids.append(doc["$id"])
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 3)
+        self.assertEqual(len(ids), 4)  # common, check-result, host-inventory, host-profile (DEV-011)
 
 
 if __name__ == "__main__":

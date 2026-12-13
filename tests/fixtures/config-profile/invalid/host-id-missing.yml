@@ -1,0 +1,5 @@
+# Syntetická fixture DEV-011. Adresy z dokumentačních rozsahů RFC 5737, žádná tajemství.
+sentinel_preflight:
+  hosts:
+    lab-host-01:
+      ansible_host: 192.0.2.10

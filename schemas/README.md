@@ -6,6 +6,7 @@ DEV-009 – verze 1 (návrh v PR, `schemas/v1/`, JSON Schema 2020-12):
 |---|---|---|
 | `sentinel.check-result.v1` | [`check-result.schema.json`](v1/check-result.schema.json) | Výsledek jedné deterministické kontroly (MASTER 1.0 §8) |
 | `sentinel.host-inventory.v1` | [`host-inventory.schema.json`](v1/host-inventory.schema.json) | Inventura hostu z read-only preflightu (DEV-010) |
+| `sentinel.host-profile.v1` | [`host-profile.schema.json`](v1/host-profile.schema.json) | Konfigurační profil hostu – výchozí hodnoty + přepisy z inventáře (DEV-011); validace `tools/config/validate_config.py`, viz [config/README.md](../config/README.md) |
 | – | [`common.schema.json`](v1/common.schema.json) | Společné definice: UTC čas, host ID, důkaz, fakt |
 
 Pravidla kontraktu:
