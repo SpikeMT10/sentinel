@@ -68,3 +68,22 @@ Inventura VPS pouze pro čtení: pro opakování je potřeba buď připojit slo�
 ## 5. Co zbývá do uzavření E0
 
 DEV-001: ochrana `main` aktivní a ověřená (D1–D2, L2–L6); revizor (D5). DEV-004: ruleset, testy, revizor. DEV-005: fáze 1 sloučena a zelená, fáze 2–3 s DEV-009/010. DEV-006: D6 a opakovaná inventura. Žádný úkol ani etapa nejsou tímto dokumentem uzavřeny.
+
+## 6. Rozhodnutí vlastníka a ověření – 13. 12. 2026
+
+Vlastník schválil D1–D7. Stav ověřený přes GitHub API po provedení D2/D3 vlastníkem:
+
+| Položka | Ověřený stav |
+|---|---|
+| Ruleset `main-protection` (ID 29422890) | `active`, cíl `~DEFAULT_BRANCH`, **bez výjimek** (`bypass_actors: []`) |
+| Pravidla na `main` | zákaz smazání, zákaz non-fast-forward, PR povinný (0 schválení, zrušení starých schválení, vyřešené konverzace, merge/squash), povinná kontrola `sentinel-ci` (GitHub Actions), strict. GitHub navíc doplnil `require_extra_approval_for_unattributed_changes: true` |
+| `main` | `protected: true` |
+| Secret scanning / push protection | zapnuto / zapnuto |
+| Private vulnerability reporting | zapnuto |
+| Rebase merge | vypnuto |
+| Nastavení Actions (čtecí token, zákaz vytváření PR, schvalování externích běhů) | **unknown** – API cesta není z prostředí agenta dostupná; potvrzeno vlastníkem, neověřeno nezávisle |
+| PR #23 | sloučen do `main` jako `68297b6` (schválený head `2ef8ef6`) přes PR se zelenou `sentinel-ci`; `sentinel-ci` na `main` po sloučení: success |
+
+Neověřeno agentem: praktické odmítnutí přímého zápisu/force-push do `sentinel` (test odmítlo prostředí agenta jako destruktivní; v laboratoři doložil vlastník). Testy L2/L3/L5/L6 v laboratoři zůstávají otevřené.
+
+Stav bran: ochrana `main` je technicky aktivní. **E0 zůstává otevřená**: chybí jmenovaný revizor (D5, DEV-004), testy L2–L6, akceptace DEV-005 fází 2–3 (PR #24/#25) a opakovaná inventura VPS (DEV-006).
