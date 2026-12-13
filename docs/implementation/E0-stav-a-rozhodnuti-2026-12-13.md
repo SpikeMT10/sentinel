@@ -87,3 +87,29 @@ Vlastník schválil D1–D7. Stav ověřený přes GitHub API po provedení D2/D
 Neověřeno agentem: praktické odmítnutí přímého zápisu/force-push do `sentinel` (test odmítlo prostředí agenta jako destruktivní; v laboratoři doložil vlastník). Testy L2/L3/L5/L6 v laboratoři zůstávají otevřené.
 
 Stav bran: ochrana `main` je technicky aktivní. **E0 zůstává otevřená**: chybí jmenovaný revizor (D5, DEV-004), testy L2–L6, akceptace DEV-005 fází 2–3 (PR #24/#25) a opakovaná inventura VPS (DEV-006).
+
+## 7. DEV-006 – opakovaná inventura VPS (13. 12. 2026)
+
+S výslovným souhlasem vlastníka spuštěn na Macu vlastníka skript kontroly pouze pro čtení (stejný jako 27. 11. 2026). Agent se k hostu nepřihlásil sám: přihlášení klíčem nebylo k dispozici, heslo zadal vlastník ve vlastním Terminálu. Otisk host key odpovídal (`StrictHostKeyChecking=yes`). Na hostu nebylo nic změněno. Níže jen sanitizovaný souhrn bez adres, názvů rozhraní a identifikátorů.
+
+| Položka | 27. 11. 2026 | 13. 12. 2026 (18:42 UTC) |
+|---|---|---|
+| OS / architektura | Debian 13 (trixie) amd64 | beze změny |
+| vCPU / RAM celkem / RAM dostupná | 1 / 967 MiB / 753 MiB | 1 / 967 MiB / 697 MiB |
+| Kořenový disk celkem / volný | 20 GB / 17 GB | beze změny |
+| Běžící služby | 12 (cron, dbus, fail2ban, getty ×2, qemu-guest-agent, ssh, systemd-journald/logind/timesyncd/udevd, user@0) | beze změny (stejný seznam) |
+| Síťová rozhraní | loopback + 1 veřejné | beze změny |
+| Trasy do kontrolovaných privátních rozsahů (IPv4/IPv6) | 0 / 0 | 0 / 0 |
+| Naslouchající porty | jen TCP 22, všechna rozhraní, IPv4 i IPv6 | beze změny |
+| Firewall | UFW active; INPUT/FORWARD DROP, OUTPUT ACCEPT (v4 i v6); jediná výjimka tcp/22 z libovolného zdroje | beze změny |
+| LVM volné místo pro snapshot | 0 GiB | 0 GiB |
+| Nástroje záloh | tar ano; rsync, restic, borg ne | beze změny |
+
+Výsledek: drift od 27. 11. 2026 nezjištěn (rozdíl jen v dostupné RAM, běžné kolísání). Opakovaná inventura DEV-006 je tímto doložena.
+
+Zjištění pro další etapy (nic se tímto PR nemění):
+
+- SSH přijímá přihlášení heslem (`publickey,password`) a je dostupné z libovolného zdroje. Přechod na výhradně klíčové přihlášení a případné omezení zdroje patří do DEV-013 (návrh změn, konflikty, rollback, ověřená konzole) – předpoklad pro autonomní běh bez interaktivního hesla.
+- Snapshot zůstává nedostupný (0 GiB v LVM); platí akceptace dle D6 a úplná obnova hostu v AT-06/E2 (O1).
+
+Zbývá do uzavření DEV-006: nic technického nad rámec D6 (rozpočet potvrzen vlastníkem v D6). Zbývá do uzavření E0: revizor (D5, DEV-004), testy L2–L6, formální akceptace DEV-005 fází 2–3.
