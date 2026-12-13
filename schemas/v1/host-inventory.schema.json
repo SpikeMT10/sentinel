@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sentinel:schema:host-inventory:v1",
+  "title": "Sentinel – inventura hostu v1 (výstup read-only preflightu DEV-010)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "report_id",
+    "host_id",
+    "generated_at",
+    "collector",
+    "facts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sentinel.host-inventory.v1"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "host_id": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/host_id"
+    },
+    "generated_at": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/utc_timestamp"
+    },
+    "collector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "mode"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "mode": {
+          "const": "read-only"
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "required": [
+        "os",
+        "accounts",
+        "ssh",
+        "cgroups",
+        "firewall",
+        "network_ipv4",
+        "network_ipv6",
+        "listening_ports",
+        "docker",
+        "disks",
+        "console"
+      ],
+      "maxProperties": 64,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$"
+      },
+      "additionalProperties": {
+        "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+      },
+      "properties": {
+        "console": {
+          "allOf": [
+            {
+              "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+            },
+            {
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "known"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source": {
+                    "const": "owner_confirmation"
+                  }
+                }
+              }
+            }
+          ],
+          "description": "Nezávislou konzoli nelze ověřit z hostu; known jen jako potvrzení vlastníka."
+        },
+        "os": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "accounts": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "ssh": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "cgroups": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "firewall": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "network_ipv4": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "network_ipv6": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "listening_ports": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "docker": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        },
+        "disks": {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/fact"
+        }
+      }
+    }
+  }
+}

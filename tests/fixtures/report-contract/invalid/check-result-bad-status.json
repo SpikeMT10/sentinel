@@ -1,0 +1,31 @@
+{
+  "schema": "sentinel.check-result.v1",
+  "host_id": "lab-host-01",
+  "check_id": "disk.root.usage",
+  "tool": {
+    "name": "sentinel-collector",
+    "version": "0.0.0-dev"
+  },
+  "observed_at": "2026-12-13T10:00:00Z",
+  "received_at": "2026-12-13T10:00:02Z",
+  "status": "success",
+  "last_success_at": "2026-12-13T10:00:00Z",
+  "max_age_seconds": 900,
+  "summary": "Využití kořenového disku pod prahem.",
+  "expected": {
+    "max_used_percent": 85
+  },
+  "actual": {
+    "used_percent": 17
+  },
+  "evidence": [
+    {
+      "source": "command",
+      "ref": "df --output=pcent /",
+      "observed_at": "2026-12-13T10:00:00Z",
+      "excerpt": "17%"
+    }
+  ],
+  "uncertainty": "low",
+  "profile": "lab-default"
+}
