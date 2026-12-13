@@ -1,0 +1,19 @@
+---
+# D8 – yamllint pro YAML v repozitáři (Ansible, workflow, fixtures).
+extends: default
+ignore: |
+  tests/fixtures/config-profile/invalid/
+rules:
+  line-length:
+    max: 160
+  truthy:
+    allowed-values: ["true", "false"]
+    check-keys: false
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: false
+  document-start:
+    level: warning
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

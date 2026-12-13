@@ -1,3 +1,4 @@
+---
 # DEV-005 – minimální CI pro E0. Nemá žádná tajemství, nic nenasazuje,
 # token má pouze čtecí oprávnění k obsahu. Akce jsou připnuté na plný commit SHA.
 name: sentinel-ci
@@ -33,7 +34,8 @@ jobs:
       - name: Závislosti CI (připnuté hashi, jen wheels, bez tranzitivních)
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --require-hashes --no-deps --only-binary=:all: -r requirements-ci.txt -r requirements-ansible.txt
+          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --require-hashes --no-deps --only-binary=:all: \
+            -r requirements-ci.txt -r requirements-ansible.txt -r requirements-lint.txt
           "$RUNNER_TEMP/venv/bin/pip" check
       - name: Validace schémat a fixtures reportů (DEV-009)
         run: |
@@ -56,6 +58,11 @@ jobs:
           done
       - name: Unit testy
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests/unit -t . -v'
+      - name: yamllint a ansible-lint (D8, DEV-012)
+        run: |
+          "$RUNNER_TEMP/venv/bin/yamllint" -s .
+          "$RUNNER_TEMP/venv/bin/ansible-lint" --version
+          "$RUNNER_TEMP/venv/bin/ansible-lint" ansible/
       - name: Ansible syntax-check playbooků (DEV-010, DEV-012)
         working-directory: ansible
         run: |

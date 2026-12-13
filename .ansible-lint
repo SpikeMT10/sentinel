@@ -1,0 +1,8 @@
+---
+# D8 – ansible-lint pro role a playbooky Sentinel. Offline: žádné stahování kolekcí z Galaxy.
+profile: production
+offline: true
+exclude_paths:
+  - .github/
+  - tests/
+  - ansible/inventories/

@@ -1,0 +1,35 @@
+# D8 / ADR-0003 fáze 3 – ansible-lint a yamllint pro CI (DEV-012). Připnuto verzí a SHA-256 (PyPI wheels).
+# Instaluje se jen v CI runneru (CPython 3.12, manylinux x86_64) spolu s requirements-ci.txt a requirements-ansible.txt:
+#   pip install --require-hashes --no-deps --only-binary=:all: -r requirements-ci.txt -r requirements-ansible.txt -r requirements-lint.txt
+# Vyřešeno 13. 12. 2026: pip download --only-binary=:all: --python-version 3.12 ansible-lint yamllint ansible-core==2.21.7;
+# sdílené závislosti (jsonschema, pyyaml, ansible-core …) jsou připnuté v ostatních souborech ve shodných verzích.
+ansible-compat==26.11.1 \
+    --hash=sha256:ed9717fde1705a58678c1503e46316a36f7392229c2444d2b2f1b6de12be9f25
+ansible-lint==26.11.1 \
+    --hash=sha256:c1d2c1cec0448ffae4df0d8960114936c403343fe988dccd9e609726fe851ffa
+black==26.12.0 \
+    --hash=sha256:9a61cbe8408cf43847fafff8316aef808815b595a60f8435f6fe6c48d45b964b
+bracex==3.2.4 \
+    --hash=sha256:82e9e738b63fca213c33211d30b0b1ca330896a1091736e78da2c1bcda93ab30
+click==8.5.1 \
+    --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37
+distro==1.9.0 \
+    --hash=sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2
+filelock==4.5.3 \
+    --hash=sha256:06886998a31a109eba424856c325ba935bc3a3d4c78e902b64a0179780f33ea9
+mypy-extensions==1.2.0 \
+    --hash=sha256:993e7a20aa5671eb41a7132cf555af30062da99729601601b9a8382b11cae768
+pathspec==1.1.1 \
+    --hash=sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189
+platformdirs==4.14.10 \
+    --hash=sha256:07e98f10d92bf06a67da3ed7c0ddaf972b44d2325294e42e63bf7ac56eb98207
+pytokens==0.4.1 \
+    --hash=sha256:24afde1f53d95348b5a0eb19488661147285ca4dd7ed752bbc3e1c6242a304d1
+ruamel-yaml==0.19.1 \
+    --hash=sha256:27592957fedf6e0b62f281e96effd28043345e0e66001f97683aa9a40c667c93
+subprocess-tee==0.4.2 \
+    --hash=sha256:21942e976715af4a19a526918adb03a8a27a8edab959f2d075b777e3d78f532d
+wcmatch==13.0 \
+    --hash=sha256:361b2da2edc9bc70dc0ca2ac4b7c5b7d2739f922b6e340e711a53dfdd3f89822
+yamllint==1.38.0 \
+    --hash=sha256:fc394a5b3be980a4062607b8fdddc0843f4fa394152b6da21722f5d59013c220

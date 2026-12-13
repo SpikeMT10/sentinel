@@ -1,4 +1,5 @@
 # Syntetická fixture DEV-011. Adresy z dokumentačních rozsahů RFC 5737, žádná tajemství.
+---
 all:
   children:
     sentinel_preflight:
