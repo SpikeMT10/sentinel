@@ -177,41 +177,73 @@ def predict_useradd_range(entries: list, minimum: int, maximum: int, count: int)
     return start if start + count - 1 <= maximum else None
 
 
+_ALIAS = re.compile(r"^(User|Runas|Host|Cmnd|Cmd)_Alias\s+(.*)$")
+
+
+def _user_list_problems(users: list, uid: int | None) -> list:
+    """Problémy v seznamu uživatelů pravidla nebo User_Alias (fail-closed)."""
+    out = []
+    for u in users:
+        if u == "ALL" or u == "!ALL":
+            out.append("pravidlo pro všechny uživatele (ALL)")
+        elif any(c in u for c in "\"\\") or u.lstrip("!").startswith("+"):
+            out.append("uvozovky, escapování nebo netgroup v seznamu uživatelů – nelze ověřit")
+        elif uid is None and re.match(r"^!?%?#[0-9]+$", u) and int(u.lstrip("!%#")) >= MIN_UID:
+            out.append("pravidlo pro číselné uid/gid, které může dostat nový účet")
+    return out
+
+
 def sudo_problems(name: str, uid: int | None, gid: int | None, sudoers: list, doas: str | None) -> list:
-    """Konzervativní kontrola sudoers a doas: jakákoli zmínka účtu nebo nejasná konstrukce = problém.
+    """Konzervativní kontrola sudoers a doas: zmínka účtu nebo nejasná konstrukce = problém.
 
     `sudoers` = [(cesta, text)] pro /etc/sudoers a všechny soubory v /etc/sudoers.d.
+    Seznam uživatelů pravidla (a User_Alias) se prochází celý: `ALL` kdekoli, uvozovky,
+    escapování, netgroup (`+…`) i řádek, který nejde rozložit, jsou problém. U ještě
+    neexistujícího účtu je problém i číselná reference `#n`/`%#n` s n >= MIN_UID (revize K2, NS1/NS2).
     """
     problems = []
-    refs = {name, f"%{name}"}
+    refs = {name, f"%{name}", f"%:{name}"}
     if uid is not None:
         refs |= {f"#{uid}"}
     if gid is not None:
         refs |= {f"%#{gid}"}
     for path, text in sudoers:
-        logical = text.replace("\\\n", " ")
+        where = f"sudoers ({os.path.basename(path)})"
+        logical = text.replace("\\\r\n", " ").replace("\\\n", " ")
         for line in logical.splitlines():
             line = line.strip()
             if not line:
                 continue
             if re.match(r"^[@#]include(dir)?\b", line):
                 if not re.match(rf"^[@#]includedir\s+{re.escape(SUDOERS_DIR)}/?$", line):
-                    problems.append(f"sudoers ({os.path.basename(path)}): nepodporovaná direktiva include – nelze ověřit")
+                    problems.append(f"{where}: nepodporovaná direktiva include – nelze ověřit")
                 continue
             if line.startswith("#") and not re.match(r"^#[0-9]", line):
                 continue
             if re.match(r"^Defaults\b", line):
                 continue
-            tokens = _SUDO_TOKEN.findall(line)
-            if not tokens:
-                continue
-            if refs & set(tokens):
-                problems.append(f"sudoers ({os.path.basename(path)}): pravidlo zmiňuje účet")
-            elif tokens[0] == "ALL" or (tokens[0] == "User_Alias" and "ALL" in tokens[2:]):
-                problems.append(f"sudoers ({os.path.basename(path)}): pravidlo pro všechny uživatele (ALL)")
+            found = []
+            if refs & set(_SUDO_TOKEN.findall(line)) or re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w.-])", line):
+                found.append("pravidlo zmiňuje účet")
+            alias = _ALIAS.match(line)
+            if "=" not in line:
+                found.append("řádek nelze rozložit – nelze ověřit")
+            elif alias:
+                if alias.group(1) == "User":
+                    for definition in alias.group(2).split(":"):
+                        members = definition.split("=", 1)[1] if "=" in definition else ""
+                        found += _user_list_problems([m.strip() for m in members.split(",") if m.strip()], uid)
+            else:
+                head = re.sub(r"\s*,\s*", ",", line.split("=", 1)[0].strip())
+                parts = head.split()
+                if len(parts) < 2:
+                    found.append("řádek nelze rozložit – nelze ověřit")
+                else:
+                    found += _user_list_problems([u for u in parts[0].split(",") if u], uid)
+            problems += [f"{where}: {f}" for f in dict.fromkeys(found)]
     if doas is not None:
         for line in doas.splitlines():
-            tokens = re.findall(r"[^\s]+", line.split("#", 1)[0])
+            tokens = [t.strip('"') for t in re.findall(r"[^\s]+", line.split("#", 1)[0])]
             if name in tokens or f":{name}" in tokens:
                 problems.append("doas.conf: pravidlo zmiňuje účet")
     return problems

@@ -67,6 +67,7 @@ ansible-playbook -i <inventář> playbooks/sentinel-account.yml          # druh�
 ```
 
 Omezení:
+- **Podmínka S3 (revize K2):** účet se zatím může přihlásit SSH klíčem, pokud si ho do `~/.ssh` zapíše (shell `nologin` brání jen interaktivní relaci, ne tunelu `ssh -N`). Role proto odmítne home s `.ssh`, ale to platí jen v okamžiku běhu. **Pod účtem `sentinel` nesmí běžet žádná zátěž (agent, rootless Docker, DEV-014), dokud není sloučené DEV-013**, které SSH přihlášení účtu zakáže a na testovací VPS doloží, že `ssh -N sentinel@…` selže.
 - Check mód (`--check`) u nového účtu nezobrazí přidělení subuid/subgid. Rozsah přidělí `useradd` podle `/etc/login.defs`; role ho předem spočítá a ověří, že nezasahuje do existujících uid/gid.
 - Integrační test běží v kontejneru bez `sudo`, takže cestu `become` a kontrolu `sudo -l` ověřuje až běh na testovacím hostu (K3).
 

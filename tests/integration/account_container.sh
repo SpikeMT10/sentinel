@@ -123,7 +123,13 @@ print('sentinel uid', u.pw_uid, 'subuid', mine)
 in_c sh -c '! id -nG sentinel | grep -qwE "sudo|docker|adm|root"' && ok "účet není ve skupinách sudo/docker/adm/root" || bad "účet je v privilegované skupině"
 WRITABLE=$(in_c runuser -u sentinel -- find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /home/sentinel \
   -o -path /tmp -o -path /var/tmp -o -path /dev/shm -o -path /run/lock -o -path /var/lock \) -prune -o -writable -print 2>/dev/null || true)
-if [ -z "$WRITABLE" ] && ! in_c runuser -u sentinel -- test -r /etc/shadow; then
+# Pozitivní kontrola (revize K2, NS4): stejný find pod stejným účtem musí najít vlastní home,
+# jinak by prázdný výsledek nic nedokazoval (selhání runuser nebo find).
+CONTROL=$(in_c runuser -u sentinel -- find / -xdev \( -path /proc -o -path /sys -o -path /dev \) -prune \
+  -o -path /home/sentinel -writable -print 2>/dev/null || true)
+if [ "$CONTROL" != "/home/sentinel" ]; then
+  bad "kontrola zápisu nefunguje (pozitivní kontrola nenašla /home/sentinel)"
+elif [ -z "$WRITABLE" ] && ! in_c runuser -u sentinel -- test -r /etc/shadow; then
   ok "účet sentinel nezapíše nikam mimo svůj home a sdílené tmp adresáře a nepřečte /etc/shadow"
 else
   bad "účet sentinel má zápis mimo home nebo čte shadow"; echo "$WRITABLE" | head -20
@@ -249,6 +255,11 @@ compliant sentinel7
 in_c sh -ec 'mkdir -p /etc/sudoers.d; echo "sentinel7 ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-sentinel7; chmod 0440 /etc/sudoers.d/90-sentinel7'
 reject sentinel7 "V2 pravidlo v sudoers.d" "sudoers"
 in_c rm -f /etc/sudoers.d/90-sentinel7
+
+compliant sentinel12
+in_c sh -ec 'printf "deploy,ALL ALL=(ALL) NOPASSWD:ALL\n" > /etc/sudoers.d/90-ns1; chmod 0440 /etc/sudoers.d/90-ns1'
+reject sentinel12 "NS1 ALL v seznamu uživatelů pravidla" "všechny uživatele"
+in_c rm -f /etc/sudoers.d/90-ns1
 
 in_c ln -s /etc /home/sentinel8
 reject sentinel8 "S1 domovský adresář je symlink na /etc" "symbolický odkaz"

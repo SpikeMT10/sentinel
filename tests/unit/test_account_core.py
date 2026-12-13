@@ -211,6 +211,48 @@ class ReviewK2Test(unittest.TestCase):
         f["sudoers"].append(("/etc/sudoers.d/x", "sentinel2 ALL=(ALL) ALL\n"))
         self.assertEqual(assess(f)["problems"], [])
 
+    def test_ns1_user_list_parsed_whole(self):
+        rules = ["bob,ALL ALL=(ALL) NOPASSWD: ALL", "%sudo, ALL ALL=(ALL) ALL", '"sentinel" ALL=(ALL) NOPASSWD: ALL',
+                 "sentin\\el ALL=(ALL) ALL", "+admins ALL=(ALL) ALL", "User_Alias A = bob, ALL",
+                 "User_Alias A = bob : B = +ops", "nesmysl bez rovnitka", "%:sentinel ALL=(ALL) ALL"]
+        for rule in rules:
+            with self.subTest(rule=rule):
+                f = good()
+                f["sudoers"] = [("/etc/sudoers.d/90-test", rule + "\n")]
+                self.assertTrue(any("sudoers" in p for p in assess(f)["problems"]), rule)
+
+    def test_ns1_default_debian_files_pass(self):
+        debian = ("#\n# This file MUST be edited with the 'visudo' command as root.\n#\n"
+                  "Defaults\tenv_reset\nDefaults\tmail_badpass\n"
+                  'Defaults\tsecure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"\n'
+                  "Defaults\tuse_pty\n# Host alias specification\n# User privilege specification\n"
+                  "root\tALL=(ALL:ALL) ALL\n# Allow members of group sudo to execute any command\n"
+                  "%sudo\tALL=(ALL:ALL) ALL\n# See sudoers(5) for more information on \"@include\" directives:\n"
+                  "@includedir /etc/sudoers.d\n")
+        readme = ("#\n# The default /etc/sudoers file created on installation of the\n"
+                  "# sudo  package now includes the directive:\n#\n# \t@includedir /etc/sudoers.d\n#\n")
+        cloud = "# Created by cloud-init v. 25.1\n\n# User rules for debian\ndebian ALL=(ALL) NOPASSWD:ALL\n"
+        for phase, f in (("post", good()), ("pre", files())):
+            f["sudoers"] = [("/etc/sudoers", debian), ("/etc/sudoers.d/README", readme),
+                            ("/etc/sudoers.d/90-cloud-init-users", cloud)]
+            with self.subTest(phase=phase):
+                self.assertEqual(assess(f, phase)["problems"], [])
+
+    def test_ns2_numeric_reference_blocks_new_account(self):
+        for rule in ("#1001 ALL=(ALL) NOPASSWD:ALL", "%#1001 ALL=(ALL) ALL", "User_Alias U = #1500"):
+            with self.subTest(rule=rule):
+                f = files()
+                f["sudoers"] = [("/etc/sudoers.d/90-x", rule + "\n")]
+                self.assertTrue(any("číselné uid" in p for p in assess(f, "pre")["problems"]))
+        f = files()
+        f["sudoers"] = [("/etc/sudoers.d/90-x", "#0 ALL=(ALL) ALL\n")]
+        self.assertEqual(assess(f, "pre")["problems"], [])
+
+    def test_doas_quoted_name(self):
+        f = good()
+        f["doas"] = 'permit nopass "sentinel" as root\n'
+        self.assertTrue(any("doas" in p for p in assess(f)["problems"]))
+
     def test_s1_home_must_be_real_own_dir_without_ssh(self):
         bad = {
             "symbolický odkaz": {"is_symlink": True},
