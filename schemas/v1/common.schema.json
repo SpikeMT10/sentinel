@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sentinel:schema:common:v1",
+  "title": "Sentinel – společné definice v1",
+  "$defs": {
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "description": "Čas v UTC, RFC 3339 se sufixem Z."
+    },
+    "host_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$",
+      "description": "Stabilní identita hostu přidělená vlastníkem; nesmí obsahovat IP adresu ani hostname poskytovatele."
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "short_text": {
+      "type": "string",
+      "maxLength": 512
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/identifier"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "evidence_source": {
+      "enum": [
+        "command",
+        "file",
+        "api",
+        "derived",
+        "owner_confirmation"
+      ],
+      "description": "Původ údaje. owner_confirmation = ruční potvrzení vlastníka, ne strojové ověření."
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "ref",
+        "observed_at"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/evidence_source"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "Co bylo čteno: příkaz bez argumentů s tajemstvím, cesta k souboru nebo ID potvrzení."
+        },
+        "observed_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Sanitizovaný krátký výňatek; nikdy heslo, klíč ani neomezený raw log."
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "value",
+        "source",
+        "observed_at"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "known",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "value": true,
+        "source": {
+          "$ref": "#/$defs/evidence_source"
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "observed_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "reason": {
+          "$ref": "#/$defs/short_text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "known"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "unknown",
+                  "not_applicable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "reason": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

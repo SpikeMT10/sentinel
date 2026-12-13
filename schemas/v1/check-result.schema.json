@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sentinel:schema:check-result:v1",
+  "title": "Sentinel – výsledek kontroly v1 (MASTER 1.0 §8)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "host_id",
+    "check_id",
+    "tool",
+    "observed_at",
+    "received_at",
+    "status",
+    "last_success_at",
+    "max_age_seconds",
+    "evidence"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sentinel.check-result.v1"
+    },
+    "host_id": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/host_id"
+    },
+    "check_id": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"
+    },
+    "tool": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/tool"
+    },
+    "observed_at": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/utc_timestamp"
+    },
+    "received_at": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/utc_timestamp"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "degraded",
+        "failed",
+        "unknown",
+        "not_applicable"
+      ]
+    },
+    "last_success_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:sentinel:schema:common:v1#/$defs/utc_timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "max_age_seconds": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 2678400,
+      "description": "Po překročení stáří se výsledek zobrazuje jako unknown, nikdy jako úspěch."
+    },
+    "summary": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/short_text"
+    },
+    "reason": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/short_text"
+    },
+    "expected": true,
+    "actual": true,
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "urn:sentinel:schema:common:v1#/$defs/evidence"
+      }
+    },
+    "cve": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"
+      }
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "uncertainty": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "incident_id": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"
+    },
+    "profile": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"
+    },
+    "baseline_revision": {
+      "$ref": "urn:sentinel:schema:common:v1#/$defs/identifier"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "last_success_at": {
+            "$ref": "urn:sentinel:schema:common:v1#/$defs/utc_timestamp"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "failed",
+              "unknown",
+              "not_applicable",
+              "degraded"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}
