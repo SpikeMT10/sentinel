@@ -20,7 +20,7 @@ jobs:
     # Název jobu je zároveň název povinné kontroly v rulesetu main (ADR-0002).
     name: sentinel-ci
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       # actions/checkout v7.0.1, ověřeno 13. 12. 2026 (tag v7.0.1 = v7 = tento commit)
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -33,7 +33,7 @@ jobs:
       - name: Závislosti CI (připnuté hashi, jen wheels, bez tranzitivních)
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --require-hashes --no-deps --only-binary=:all: -r requirements-ci.txt
+          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --require-hashes --no-deps --only-binary=:all: -r requirements-ci.txt -r requirements-ansible.txt
           "$RUNNER_TEMP/venv/bin/pip" check
       - name: Validace schémat a fixtures reportů (DEV-009)
         run: |
@@ -45,3 +45,14 @@ jobs:
           done
       - name: Unit testy
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests/unit -t . -v'
+      - name: Ansible syntax-check preflightu (DEV-010)
+        working-directory: ansible
+        run: '"$RUNNER_TEMP/venv/bin/ansible-playbook" -i inventories/example-preflight.yml --syntax-check playbooks/preflight.yml'
+      - name: Integrační test preflightu v kontejneru Debian 13 bez sítě (DEV-010)
+        run: |
+          mkdir -p "$RUNNER_TEMP/wheels"
+          "$RUNNER_TEMP/venv/bin/pip" download -q --no-cache-dir --require-hashes --no-deps --only-binary=:all: \
+            --python-version 3.13 --platform manylinux_2_17_x86_64 --platform manylinux_2_28_x86_64 --implementation cp \
+            -d "$RUNNER_TEMP/wheels" -r requirements-ansible.txt -r requirements-ci.txt
+          tests/integration/preflight_container.sh "$RUNNER_TEMP/wheels" \
+            python:3.13-trixie@sha256:80f8a540be36b8fb1251fea043e42ce01539c45232e5d7b032d79f9b0dcb3efc
