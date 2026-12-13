@@ -43,6 +43,17 @@ jobs:
               echo "Nevalidní fixture prošla: $f"; exit 1
             fi
           done
+      - name: Validace inventáře a konfiguračního profilu (DEV-011)
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -I tools/config/validate_config.py ansible/inventories/example-preflight.yml
+          for f in tests/fixtures/config-profile/valid/*.yml; do
+            "$RUNNER_TEMP/venv/bin/python" -I tools/config/validate_config.py "$f"
+          done
+          for f in tests/fixtures/config-profile/invalid/*.yml; do
+            if "$RUNNER_TEMP/venv/bin/python" -I tools/config/validate_config.py "$f" > /dev/null; then
+              echo "Nevalidní konfigurace prošla: $f"; exit 1
+            fi
+          done
       - name: Unit testy
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests/unit -t . -v'
       - name: Ansible syntax-check preflightu (DEV-010)

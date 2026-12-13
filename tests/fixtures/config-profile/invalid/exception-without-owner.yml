@@ -1,0 +1,11 @@
+# Syntetická fixture DEV-011. Adresy z dokumentačních rozsahů RFC 5737, žádná tajemství.
+sentinel_preflight:
+  hosts:
+    lab-host-01:
+      sentinel_host_id: lab-host-01
+      sentinel_profile:
+        exceptions:
+          - id: ssh-from-anywhere
+            scope: ssh
+            reason: Syntetická výjimka bez vlastníka.
+            expires_at: "2099-01-01T00:00:00Z"

@@ -1,0 +1,23 @@
+{
+  "schema": "sentinel.host-profile.v1",
+  "profile_revision": 1,
+  "environment": "lab",
+  "risk_policy": {
+    "max_autonomous_class": "R0",
+    "delegated_mutations": false
+  },
+  "access": {
+    "preflight_user": "preflight",
+    "ssh_port": 22
+  },
+  "collector": {
+    "interval_seconds": 300,
+    "timeout_seconds": 60,
+    "max_age_seconds": 900
+  },
+  "reports": {
+    "retention_days": 30,
+    "max_report_bytes": 1048576
+  },
+  "exceptions": []
+}

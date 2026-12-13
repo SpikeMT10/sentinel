@@ -9,5 +9,6 @@
 - DEV-009 (návrh): datový kontrakt v1 – `sentinel.check-result.v1`, `sentinel.host-inventory.v1`, validátor, syntetické fixtures, CI fáze 2 s připnutým `jsonschema`.
 - DEV-010 (návrh): read-only Ansible preflight (neprivilegovaný, allowlist příkazů, explicitní unknown), integrační test v kontejneru Debian 13 bez sítě, CI fáze 3 s připnutým `ansible-core` 2.21.7.
 - DEV-006: opakovaná inventura testovací VPS pouze pro čtení 13. 12. 2026 – bez driftu od 27. 11. 2026 (sanitizovaný souhrn v dokumentu stavu E0, §7).
+- DEV-011 (návrh): konfigurační profil `sentinel.host-profile.v1` s bezpečnými výchozími hodnotami (R0, bez delegovaných mutací), validátor inventáře `tools/config/validate_config.py` (unikátní host ID, zákaz tajemství a `!vault`, výjimky s expirací), syntetické fixtures a krok CI.
 
 Toto není vydání softwaru ani produkční instalace. První plánovaný laboratorní tag je 0.0.x.
