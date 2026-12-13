@@ -66,6 +66,21 @@ V laboratoři jako B (až bude druhý člověk): L1 odblokování po jeho schvá
 
 V `sentinel` po aktivaci: přímý `git push` do `main` odmítnut; PR bez zelené `sentinel-ci` nelze sloučit; výstup `gh api repos/SpikeMT10/sentinel/rules/branches/main` uložen jako důkaz v DEV-004.
 
+### Výsledky L2–L6 (13. 12. 2026)
+
+Provedl vývojový agent přes `gh` se souhlasem vlastníka v `SpikeMT10/sentinel-main-protection-lab`. Ruleset laboratoře 28199289 byl na dobu testu (19:09–19:10 UTC) přepnut na variantu A (0 schválení, bez výjimek, povinná kontrola `sentinel-lab-gate`, strict, merge/squash) a poté vrácen do původního stavu (1 schválení, CODEOWNERS, schválení posledního pushe). Záloha původní konfigurace byla pořízena přes API před změnou.
+
+| Test | PR v laboratoři | Očekávání | Výsledek |
+|---|---|---|---|
+| L2 – neúspěšná povinná kontrola | #2 (`sentinel-lab-gate` = FAILURE) | merge odmítnut | **splněno** – `mergeStateStatus: BLOCKED`; `gh pr merge` odmítnut („base branch policy prohibits the merge“) |
+| L3 – povinná kontrola neproběhla | #3 (běží jen `sentinel-lab-alternate`) | merge odmítnut | **splněno** – `BLOCKED`; merge odmítnut; s `--admin`: „Required status check \"sentinel-lab-gate\" is expected“ |
+| L5 – vlastník bez výjimky | #2 a #3 | „Bypass rules“ nedostupné | **splněno** – ruleset `bypass_actors: []`, `current_user_can_bypass: never`; `gh pr merge --admin` odmítnut na obou PR („Repository rule violations found“) |
+| L6 – zelená kontrola (pozitivní) | #1 (`sentinel-lab-gate` = SUCCESS) | merge povolen | **splněno** – `CLEAN`, sloučeno bez `--admin` jako `67a5f7d` |
+
+`main` laboratoře se během L2/L3/L5 nezměnil (`f64acc6`); jediná změna je syntetický soubor z L6. L1 a L4 vyžadují druhého člověka a zůstávají otevřené do jmenování revizora (D5, varianta B).
+
+Tím je ověřena E0 brána „technicky vynutitelná ochrana“ pro variantu A. DEV-004 zůstává otevřený kvůli jmenování revizora.
+
 ## Návratový postup
 
 Ruleset lze přepnout na `disabled` (Settings → Rules → Rulesets) nebo smazat. Pokud by `main` zůstal zablokovaný (např. chybějící kontrola), vlastník dočasně přepne enforcement na *Evaluate*/*Disabled*, opraví CI přes PR a ruleset znovu aktivuje; každou takovou výjimku zapsat do DEV-004.
