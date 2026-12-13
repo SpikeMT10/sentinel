@@ -35,7 +35,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --require-hashes --no-deps --only-binary=:all: \
-            -r requirements-ci.txt -r requirements-ansible.txt -r requirements-lint.txt
+            -r requirements-ci.txt -r requirements-ansible.txt
           "$RUNNER_TEMP/venv/bin/pip" check
       - name: Validace schémat a fixtures reportů (DEV-009)
         run: |
@@ -58,12 +58,6 @@ jobs:
           done
       - name: Unit testy
         run: '"$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests/unit -t . -v'
-      - name: yamllint a ansible-lint (D8, DEV-012)
-        run: |
-          "$RUNNER_TEMP/venv/bin/yamllint" -s .
-          cd ansible
-          "$RUNNER_TEMP/venv/bin/ansible-lint" --version
-          "$RUNNER_TEMP/venv/bin/ansible-lint" --project-dir . -c .ansible-lint
       - name: Ansible syntax-check playbooků (DEV-010, DEV-012)
         working-directory: ansible
         run: |
@@ -82,3 +76,15 @@ jobs:
         run: |
           tests/integration/account_container.sh "$RUNNER_TEMP/wheels" \
             python:3.13-trixie@sha256:80f8a540be36b8fb1251fea043e42ce01539c45232e5d7b032d79f9b0dcb3efc
+      # Lint až na konci a v samostatném venv (revize K2, N7): balíčky lintu nesdílí prostředí
+      # s nástroji, které rozhodují o předchozích krocích, a nemohou je ovlivnit.
+      - name: yamllint a ansible-lint v samostatném venv (D8, DEV-012)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lint"
+          "$RUNNER_TEMP/lint/bin/pip" install --no-cache-dir --require-hashes --no-deps --only-binary=:all: \
+            -r requirements-ci.txt -r requirements-ansible.txt -r requirements-lint.txt
+          "$RUNNER_TEMP/lint/bin/pip" check
+          "$RUNNER_TEMP/lint/bin/yamllint" -s .
+          cd ansible
+          "$RUNNER_TEMP/lint/bin/ansible-lint" --version
+          "$RUNNER_TEMP/lint/bin/ansible-lint" --project-dir . -c .ansible-lint

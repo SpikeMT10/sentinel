@@ -30,12 +30,17 @@ SENTINEL_GROUP = "sentinel:x:1001:\n"
 SENTINEL_SHADOW = "sentinel:!:20000:0:99999:7:::\n"
 
 
-def files(passwd="", group="", shadow="", subuid="", subgid=None):
+HOME_OK = {"exists": True, "is_symlink": False, "is_dir": True, "uid": 1001, "mode": 0o700, "has_ssh": False}
+
+
+def files(passwd="", group="", shadow="", subuid="", subgid=None, home=None):
     return {"passwd": PASSWD + passwd, "group": GROUP + group, "shadow": SHADOW + shadow,
-            "subuid": SUBUID + subuid, "subgid": SUBUID + (subuid if subgid is None else subgid)}
+            "subuid": SUBUID + subuid, "subgid": SUBUID + (subuid if subgid is None else subgid),
+            "home_state": home, "sudoers": [], "doas": None}
 
 
 def good(subuid="sentinel:165536:65536\n", **kw):
+    kw.setdefault("home", dict(HOME_OK))
     return files(SENTINEL_PASSWD, SENTINEL_GROUP, SENTINEL_SHADOW, subuid, **kw)
 
 
@@ -54,7 +59,12 @@ class ParseTest(unittest.TestCase):
         for fn, text in ((ac.parse_passwd, "x:1:2\n"), (ac.parse_passwd, "x:x:a:1:::\n"),
                          (ac.parse_group, "g:x:\n"), (ac.parse_subid, "a:1\n"), (ac.parse_subid, "a:1:0\n"),
                          (ac.parse_subid, "a:-1:5\n"), (ac.parse_subid, f"a:{2 ** 32 - 1}:2\n"),
-                         (ac.parse_shadow_locked, "jen-jmeno\n")):
+                         (ac.parse_shadow_locked, "jen-jmeno\n"),
+                         # N1: úvodní mezera, ne-ASCII a horní indexové číslice
+                         (ac.parse_passwd, " sentinel:x:0:0::/root:/bin/bash\n"),
+                         (ac.parse_passwd, "x:x:\u0661\u0660\u0660\u0661:1:::\n"),
+                         (ac.parse_passwd, "x:x:\u00b2:1:::\n"),
+                         (ac.parse_subid, f"a:{2 ** 32 - 2}:2\n")):
             with self.subTest(fn=fn.__name__, text=text), self.assertRaises(ac.ParseError):
                 fn(text)
 
@@ -108,7 +118,7 @@ class AssessTest(unittest.TestCase):
 
     def test_login_shell_home_and_password_are_conflicts(self):
         cases = {
-            "shell umožňuje přihlášení": ("passwd", "/usr/sbin/nologin\n", "/bin/bash\n"),
+            "shell neodpovídá očekávanému shellu bez přihlášení": ("passwd", "/usr/sbin/nologin\n", "/bin/bash\n"),
             "domovský adresář neodpovídá": ("passwd", "/home/sentinel:", "/opt/sentinel:"),
             "heslo není uzamčeno": ("shadow", "sentinel:!:", "sentinel:$y$hash:"),
         }
@@ -121,7 +131,7 @@ class AssessTest(unittest.TestCase):
     def test_wrong_primary_group(self):
         f = good()
         f["passwd"] = f["passwd"].replace("sentinel:x:1001:1001:", "sentinel:x:1001:1000:")
-        self.assertIn("primární skupina se nejmenuje jako účet", assess(f, "pre")["problems"])
+        self.assertTrue(any("primární skupina" in p for p in assess(f, "pre")["problems"]))
 
     def test_orphan_group_or_subid_without_account_is_conflict(self):
         self.assertTrue(assess(files(group=SENTINEL_GROUP), "pre")["problems"])
@@ -153,15 +163,135 @@ class AssessTest(unittest.TestCase):
             ac.assess("sentinel", "/home/sentinel", good(), "maybe")
 
 
+class ReviewK2Test(unittest.TestCase):
+    """Regresní testy nálezů nezávislé revize K2 (PR #34)."""
+
+    def test_v1_duplicate_entries_fail_closed(self):
+        cases = [
+            ("group", "docker:x:999:sentinel\ndocker:x:999:\n"),
+            ("passwd", "sentinel:x:0:0::/root:/bin/bash\n" + SENTINEL_PASSWD),
+            ("shadow", "sentinel:$y$hash:20000::::::\n"),
+        ]
+        for key, extra in cases:
+            with self.subTest(key=key):
+                f = good()
+                f[key] = f[key] + extra if key != "passwd" else PASSWD + extra
+                with self.assertRaises(ac.ParseError):
+                    assess(f, "pre")
+
+    def test_v1_shared_uid_and_gid(self):
+        f = good()
+        f["passwd"] += "toor:x:1001:1001::/root:/bin/bash\n"
+        self.assertTrue(any("uid účtu sdílí" in p for p in assess(f, "pre")["problems"]))
+        f = good()
+        f["group"] += "skryta:x:1001:\n"
+        self.assertTrue(any("primární skupina" in p for p in assess(f, "pre")["problems"]))
+
+    def test_v2_sudo_rules_are_conflict(self):
+        rules = ["sentinel ALL=(ALL) NOPASSWD:ALL", "%sentinel ALL=(ALL) ALL", "#1001 ALL=(ALL) ALL",
+                 "%#1001 ALL=(ALL) ALL", "ALL ALL=(ALL) NOPASSWD: /usr/bin/id",
+                 "User_Alias AGENTS = sentinel, bob", "admin, \\\n  sentinel ALL=(ALL) ALL",
+                 "@include /etc/sudoers.local"]
+        for rule in rules:
+            with self.subTest(rule=rule):
+                f = good()
+                f["sudoers"] = [("/etc/sudoers.d/90-test", rule + "\n")]
+                self.assertTrue(any("sudoers" in p for p in assess(f, "post")["problems"]), rule)
+        f = good()
+        f["doas"] = "permit nopass sentinel as root\n"
+        self.assertTrue(any("doas" in p for p in assess(f)["problems"]))
+
+    def test_v2_ordinary_sudoers_is_fine(self):
+        f = good()
+        f["sudoers"] = [("/etc/sudoers", "Defaults env_reset\nroot ALL=(ALL:ALL) ALL\n%sudo ALL=(ALL:ALL) ALL\n"
+                                         "#includedir /etc/sudoers.d\n@includedir /etc/sudoers.d\n# sentinel ne\n")]
+        f["doas"] = "permit persist :wheel\n"
+        self.assertEqual(assess(f)["problems"], [])
+        # pravidlo pro účet jiného jména obsahujícího „sentinel“ nevadí
+        f["sudoers"].append(("/etc/sudoers.d/x", "sentinel2 ALL=(ALL) ALL\n"))
+        self.assertEqual(assess(f)["problems"], [])
+
+    def test_s1_home_must_be_real_own_dir_without_ssh(self):
+        bad = {
+            "symbolický odkaz": {"is_symlink": True},
+            "není adresář": {"is_dir": False},
+            "jiný uživatel": {"uid": 0},
+            ".ssh": {"has_ssh": True},
+        }
+        for word, change in bad.items():
+            with self.subTest(word=word):
+                problems = assess(good(home={**HOME_OK, **change}), "pre")["problems"]
+                self.assertTrue(any(word in p for p in problems), problems)
+        orphan = assess(files(home=dict(HOME_OK)), "pre")["problems"]
+        self.assertTrue(any("bez účtu" in p for p in orphan), orphan)
+        self.assertEqual(assess(files(home={"exists": False}), "pre")["problems"], [])
+        self.assertTrue(any("0700" in p for p in assess(good(home={**HOME_OK, "mode": 0o755}))["problems"]))
+
+    def test_s2_subid_must_not_cover_real_ids(self):
+        f = good()
+        f["passwd"] += "bob:x:165600:165600::/home/bob:/bin/bash\n"
+        f["group"] += "bob:x:165600:\n"
+        self.assertTrue(any("skutečných id" in p for p in assess(f, "pre")["problems"]))
+        f = good(subuid="", subgid="")
+        f["passwd"] += "bob:x:196700:196700::/home/bob:/bin/bash\n"
+        f["group"] += "bob:x:196700:\n"
+        plan = assess(f, "pre")["plan"]
+        self.assertEqual(plan, {"subuid": 262144, "subgid": 262144})
+
+    def test_s2_useradd_range_predicted_and_checked(self):
+        r = assess(files(), "pre")
+        self.assertEqual(r["useradd_range"], {"subuid": [165536, 65536], "subgid": [165536, 65536]})
+        f = files(passwd="bob:x:170000:170000::/home/bob:/bin/bash\n", group="bob:x:170000:\n")
+        self.assertTrue(any("useradd" in p for p in assess(f, "pre")["problems"]))
+        f = files()
+        f["login_defs"] = "SUB_UID_COUNT 1000\nSUB_GID_COUNT 1000\n"
+        self.assertTrue(any("SUB_UID_COUNT" in p for p in assess(f, "pre")["problems"]))
+
+    def test_s4_missing_or_fake_account_files(self):
+        for key in ("passwd", "group", "shadow"):
+            with self.subTest(key=key):
+                f = files()
+                f[key] = ""
+                with self.assertRaises(ac.ParseError):
+                    assess(f, "pre")
+        f = files()
+        f["passwd"] = "bob:x:1000:1000::/home/bob:/bin/bash\n"
+        with self.assertRaises(ac.ParseError):
+            assess(f, "pre")
+
+
 class ReadFilesTest(unittest.TestCase):
     def test_reads_files_and_missing_subid_is_empty(self):
         with tempfile.TemporaryDirectory() as d:
             os.mkdir(os.path.join(d, "etc"))
             for name, text in (("passwd", PASSWD), ("group", GROUP), ("shadow", SHADOW)):
                 Path(d, "etc", name).write_text(text, encoding="utf-8")
-            out = ac.read_files(d)
+            out = ac.read_files(d, "/home/sentinel")
             self.assertEqual(out["subuid"], "")
+            self.assertEqual(out["sudoers"], [])
+            self.assertEqual(out["home_state"], {"exists": False})
             self.assertEqual(assess(out, "pre")["problems"], [])
+
+    def test_missing_shadow_is_error_and_sudoers_dir_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "etc", "sudoers.d"))
+            for name, text in (("passwd", PASSWD), ("group", GROUP)):
+                Path(d, "etc", name).write_text(text, encoding="utf-8")
+            with self.assertRaises(ac.ParseError):
+                ac.read_files(d)
+            Path(d, "etc", "shadow").write_text(SHADOW, encoding="utf-8")
+            Path(d, "etc", "sudoers.d", "90-x").write_text("sentinel ALL=(ALL) ALL\n", encoding="utf-8")
+            out = ac.read_files(d)
+            self.assertEqual(len(out["sudoers"]), 1)
+
+    def test_home_state_symlink_and_ssh(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.symlink("/etc", os.path.join(d, "odkaz"))
+            st = ac.home_state(os.path.join(d, "odkaz"))
+            self.assertTrue(st["is_symlink"])
+            self.assertFalse(st["has_ssh"])
+            os.makedirs(os.path.join(d, "h", ".ssh"))
+            self.assertTrue(ac.home_state(os.path.join(d, "h"))["has_ssh"])
 
 
 if __name__ == "__main__":
