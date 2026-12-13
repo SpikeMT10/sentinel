@@ -1,0 +1,45 @@
+---
+# DEV-010 – Sentinel read-only preflight.
+# Neprivilegovaná inventura: žádné become, žádné změny hostu, výstup jen na řídicím počítači.
+# Spuštění: ansible-playbook -i <inventář mimo Git> ansible/playbooks/preflight.yml
+- name: Sentinel read-only preflight
+  hosts: sentinel_preflight
+  become: false
+  gather_facts: false
+  any_errors_fatal: false
+  vars:
+    sentinel_report_dir: "{{ lookup('ansible.builtin.env', 'SENTINEL_REPORT_DIR') | default('./reports/preflight', true) }}"
+  tasks:
+    - name: Ověřit, že preflight neběží s eskalací oprávnění
+      ansible.builtin.assert:
+        that:
+          - not (ansible_become | default(false) | bool)
+        fail_msg: Preflight se nesmí spouštět s become/sudo.
+        quiet: true
+
+    - name: Sesbírat inventuru (pouze čtení)
+      sentinel_preflight:
+        host_id: "{{ sentinel_host_id }}"
+        console_confirmation: "{{ sentinel_console_confirmation | default(omit) }}"
+      register: sentinel_preflight_result
+      check_mode: false
+      changed_when: false
+
+    - name: Připravit výstupní adresář na řídicím počítači
+      ansible.builtin.file:
+        path: "{{ sentinel_report_dir }}"
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      run_once: true
+      check_mode: false
+      changed_when: false
+
+    - name: Uložit report na řídicím počítači (mimo Git, adresář reports/ je ignorován)
+      ansible.builtin.copy:
+        content: "{{ sentinel_preflight_result.report | to_nice_json }}\n"
+        dest: "{{ sentinel_report_dir }}/{{ sentinel_host_id }}-host-inventory.json"
+        mode: "0600"
+      delegate_to: localhost
+      check_mode: false
+      changed_when: false

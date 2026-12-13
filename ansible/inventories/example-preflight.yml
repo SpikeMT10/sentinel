@@ -1,0 +1,13 @@
+---
+# Syntetický příklad. Skutečný inventář patří mimo Git (ansible/inventories/local/ je ignorován).
+# Adresy z dokumentačního rozsahu RFC 5737; žádné klíče ani hesla.
+sentinel_preflight:
+  hosts:
+    lab-host-01:
+      ansible_host: 192.0.2.10
+      ansible_user: preflight
+      sentinel_host_id: lab-host-01
+      sentinel_console_confirmation:
+        confirmed: true
+        date: "2026-12-01T12:00:00Z"
+        ref: DEV-006
