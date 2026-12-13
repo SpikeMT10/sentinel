@@ -19,9 +19,11 @@
 2. Pracuj na samostatné větvi s malou, reviewovatelnou změnou a ID DEV-xxx.
 3. Přidej pozitivní i negativní testy, popiš bezpečnostní dopad a případný rollback.
 4. Výsledek dolož skutečnými testy; neprohlašuj neprovedené testy za úspěšné. Chybějící stav označ unknown.
-5. Připrav PR. Žádný PR neslučuj do hlavní větve bez výslovného souhlasu vlastníka s konkrétní revizí. Bezpečnostně citlivý kód navíc vyžaduje nezávislou odbornou lidskou revizi. Neschvaluj vydání ani neaktivuj produkční deployment.
+5. Připrav PR. Žádný PR neslučuj do hlavní větve bez výslovného souhlasu vlastníka s konkrétní revizí. Bezpečnostně citlivý kód navíc vyžaduje revizi podle [ADR-0004](docs/adr/0004-revize-bez-druheho-cloveka.md) (E1–E3: kompenzační opatření K1–K7 a označení **[citlivé]**; od brány G1 nezávislou odbornou lidskou revizi). Agent nesmí sám provádět revizi K2 vlastního kódu. Neschvaluj vydání ani neaktivuj produkční deployment.
 6. Aktualizuj dokumentaci a ADR, pokud se mění rozhodnutí. Nezavírej úkol, pokud jeho akceptace není doložena.
 
 ## Aktuální etapa E0
 
 Nejprve dokončit DEV-001, DEV-004 a DEV-006, poté odpovídající E0 infrastrukturu a teprve potom DEV-009/010. Technicky vynutitelná ochrana větve nebo ověřený rovnocenný mechanismus je podmínkou uzavření E0; samotné dodržování PR postupu na GitHub Free nenahrazuje tuto bránu. Žádné implementační ani bezpečnostní testy nejsou v inicializačním commitu prohlášeny za hotové.
+
+Stav 13. 12. 2026: brány E0 doloženy v [dokumentu stavu E0](docs/implementation/E0-stav-a-rozhodnuti-2026-12-13.md) (§8). Nezávislá revize v E1–E3 se řídí ADR-0004; brána G1 (před E4, před produkčním hostem a před vydáním) je nepřekročitelná.

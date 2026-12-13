@@ -1,7 +1,7 @@
 # ADR-0002 – Ochrana `main`, PR workflow a nezávislá revize
 
 - Datum: 13. 12. 2026
-- Stav: **schváleno 13. 12. 2026 (D2, D3, D5)**; ruleset A aktivní od 13. 12. 2026 (ID 29422890), varianta B čeká na jmenování revizora
+- Stav: **schváleno 13. 12. 2026 (D2, D3, D5)**; ruleset A aktivní od 13. 12. 2026 (ID 29422890), varianta B čeká na jmenování revizora – do té doby revize citlivých změn podle ADR-0004 (D10)
 - Dotčený modul SENT: SENT-008; MASTER 1.0 §10, M-10, M-11; R1 F12
 - Úkol DEV: DEV-004 (#5), DEV-001 (#2)
 - Odpovědný vlastník: SpikeMT10
@@ -49,7 +49,7 @@ Vlastník je jediný člověk s přístupem. GitHub nedovolí autorovi PR schvá
 ## Rozhodnutí (navrhované)
 
 1. **Nyní:** aktivovat ruleset A a teprve potom sloučit PR s CI (DEV-005). Workflow se spouští událostí `pull_request` ze souborů v PR, takže povinná kontrola `sentinel-ci` proběhne už v tomto PR a `main` nebude ani chvíli bez ochrany. Kdyby kontrola nenaběhla, platí návratový postup níže.
-2. **Před prvním bezpečnostně citlivým kódem** (DEV-012 a dál; DEV-009/010 citlivé nejsou – nepracují s oprávněními ani nemění host): určit revizora, přidat ho jako spolupracovníka s rolí *Write* a přepnout na ruleset B + `CODEOWNERS`. Dokud revizor není, E1 nepokročí za DEV-011.
+2. **Před prvním bezpečnostně citlivým kódem** (DEV-012 a dál; DEV-009/010 citlivé nejsou – nepracují s oprávněními ani nemění host): určit revizora, přidat ho jako spolupracovníka s rolí *Write* a přepnout na ruleset B + `CODEOWNERS`. Do jmenování revizora platí [ADR-0004](0004-revize-bez-druheho-cloveka.md) (D10); přepnutí na ruleset B a CODEOWNERS nejpozději na bráně G1.
 3. Nastavení repozitáře: zapnout secret scanning a push protection, private vulnerability reporting, Actions „Require approval for all outside collaborators“, `Workflow permissions = Read repository contents`, zakázat Actions vytvářet/schvalovat PR; vypnout rebase merge (ponechat merge a squash, shodně s rulesetem).
 
 E0 brána „technicky vynutitelná ochrana“ je splněna variantou A po ověření L2–L3 níže. DEV-004 akceptace „identifikovaný reviewer pro citlivé změny“ však vyžaduje jméno revizora – bez něj DEV-004 ani E0 neuzavírám.

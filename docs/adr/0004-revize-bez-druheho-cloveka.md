@@ -1,7 +1,7 @@
 # ADR-0004 – Revize bezpečnostně citlivého kódu bez druhého člověka (E1–E3)
 
 - Datum: 13. 12. 2026
-- Stav: **návrh** – mění normativní text MASTER 1.0 §10 a ADR-0002; čeká na rozhodnutí vlastníka (D10)
+- Stav: **schváleno vlastníkem 13. 12. 2026 (D10)** – mění normativní text MASTER 1.0 §10 a ADR-0002 (zapracováno)
 - Dotčený modul SENT: SENT-008 Vývoj a CI; MASTER 1.0 §10, §12, §13; R1 F12
 - Úkol DEV: DEV-004 (#5), DEV-001 (#2); dopad na DEV-012 až DEV-021
 - Odpovědný vlastník: SpikeMT10
@@ -88,5 +88,5 @@ Návrat: jakmile je k dispozici nezávislý revizor, přepnout na ruleset B + CO
 
 ## Schválení a související odkazy
 
-- Rozhodnutí D10 – čeká na vlastníka.
+- Rozhodnutí D10 – schváleno vlastníkem 13. 12. 2026 („schvaluji D10“); návrh v PR #32, zapracování normativních textů v navazujícím PR.
 - [MASTER 1.0](../architecture/MASTER-1.0.md) §10, §12, §13; [ADR-0002](0002-ochrana-main-a-revize.md); [ADR-0003](0003-ci-e0.md); [checklist bezpečnostní revize](../process/checklist-bezpecnostni-revize.md).
