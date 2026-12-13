@@ -1,0 +1,34 @@
+# DEV-005 – minimální CI pro E0. Nemá žádná tajemství, nic nenasazuje,
+# token má pouze čtecí oprávnění k obsahu. Akce jsou připnuté na plný commit SHA.
+name: sentinel-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    # Název jobu je zároveň název povinné kontroly v rulesetu main (ADR-0002).
+    name: sentinel-ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # actions/checkout v7.0.1, ověřeno 13. 12. 2026 (tag v7.0.1 = v7 = tento commit)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verze nástrojů
+        run: python3 --version
+      - name: Repo guard (tajemství, zakázané soubory, workflow, JSON)
+        run: python3 -I tools/ci/repo_guard.py "$GITHUB_WORKSPACE"
+      - name: Unit testy
+        run: python3 -m unittest discover -s tests/unit -t . -v

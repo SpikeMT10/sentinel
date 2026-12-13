@@ -5,5 +5,6 @@
 - Import schválené architektury MASTER 1.0, revize R1, roadmapy a E0/E1 backlogu.
 - Základní struktura monorepa, pravidla pro vývojové agenty a bezpečnost.
 - Připravené adresáře pro budoucí implementaci.
+- E0 (návrh, DEV-004/005/006): ADR-0001 veřejný repozitář, ADR-0002 ochrana `main` a rulesety, ADR-0003 CI; workflow `sentinel-ci` s `repo_guard` a unit testy; stav E0 a rozhodovací dávka 13. 12. 2026.
 
 Toto není vydání softwaru ani produkční instalace. První plánovaný laboratorní tag je 0.0.x.
